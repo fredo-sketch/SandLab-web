@@ -112,7 +112,17 @@ export default function Navbar() {
                 <motion.a
                   key={l.href}
                   href={l.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => {
+                    // Menu ditutup dulu, lalu gulir manual: tautan #hash biasa sering gagal
+                    // di HP karena elemen tautan ikut hilang saat menu menutup.
+                    e.preventDefault()
+                    setOpen(false)
+                    const id = l.href.slice(1)
+                    setTimeout(() => {
+                      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      history.replaceState(null, '', l.href)
+                    }, 120)
+                  }}
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.06 * i + 0.1 }}
