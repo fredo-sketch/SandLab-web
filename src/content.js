@@ -39,9 +39,9 @@ export const templateFilters = [
 
 // Contoh desain buatan SandLab (bukan karya klien). tint = warna latar, accent = warna utama.
 export const templates = [
-  { id: 'kuliner', cat: 'kuliner', name: 'Warung & Kuliner', tint: '#FBE3B8', accent: '#C8561B', text: 'Menu bergambar, jam buka, dan tombol pesan WhatsApp.' },
+  { id: 'kuliner', cat: 'kuliner', demo: '/contoh/warung/', name: 'Warung & Kuliner', tint: '#FBE3B8', accent: '#C8561B', text: 'Menu yang bisa dipilih, jumlahnya diatur, lalu dikirim ke WhatsApp.' },
   { id: 'fashion', cat: 'toko', name: 'Fashion & Butik', tint: '#EBD6D0', accent: '#7A3B3B', text: 'Katalog koleksi, pilihan ukuran, dan pesan ke admin.' },
-  { id: 'laundry', cat: 'jasa', name: 'Laundry', tint: '#D6E6F2', accent: '#1F5C8C', text: 'Daftar layanan, jadwal jemput, dan cek status cucian.' },
+  { id: 'laundry', cat: 'jasa', demo: '/contoh/laundry/', name: 'Laundry', tint: '#D6E6F2', accent: '#1F5C8C', text: 'Hitung biaya, cek status cucian, dan atur jadwal jemput.' },
   { id: 'salon', cat: 'jasa', name: 'Salon & Barbershop', tint: '#EBDDEA', accent: '#7D3C6E', text: 'Daftar perawatan, galeri hasil, dan booking jadwal.' },
   { id: 'kursus', cat: 'jasa', name: 'Kursus & Les', tint: '#DDE8D2', accent: '#3F6B2E', text: 'Program belajar, jadwal kelas, dan pendaftaran.' },
   { id: 'oleh', cat: 'toko', name: 'Toko Oleh-oleh', tint: '#F2E2C2', accent: '#8A5A12', text: 'Katalog oleh-oleh, paket hampers, dan pesanan jumlah besar.' },
