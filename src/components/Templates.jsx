@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSprin
 import { templateFilters, templates } from '../content.js'
 import { WaLink, containerClass, h2Class } from './ui.jsx'
 import { Reveal, WordsReveal } from './motion.jsx'
+import PreviewModal from './PreviewModal.jsx'
 
 function Peg() {
   return (
@@ -159,6 +160,7 @@ function TemplateCard({ t, index, flipped, selected, onFlip }) {
         </motion.div>
       </motion.div>
       <div className="mt-3 text-center font-serif text-[17px] font-semibold leading-snug">{t.name}</div>
+      <div className="mt-1 text-center text-xs font-bold text-clay">{t.demo ? 'Bisa dicoba →' : 'Segera hadir'}</div>
     </motion.div>
   )
 }
@@ -167,13 +169,16 @@ export default function Templates() {
   const [filter, setFilter] = useState('semua')
   const [flipped, setFlipped] = useState({})
   const [selectedId, setSelectedId] = useState(templates[0].id)
+  const [preview, setPreview] = useState(null)
 
   const visible = templates.filter((t) => filter === 'semua' || t.cat === filter)
   const selected = templates.find((t) => t.id === selectedId) ?? templates[0]
 
-  const flip = (id) => {
-    setFlipped((f) => ({ ...f, [id]: !f[id] }))
-    setSelectedId(id)
+  // Kartu dengan contoh jadi: buka pratinjau. Kartu lain: balik untuk melihat versi HP.
+  const open = (t) => {
+    setSelectedId(t.id)
+    if (t.demo) setPreview(t)
+    else setFlipped((f) => ({ ...f, [t.id]: !f[t.id] }))
   }
 
   return (
@@ -181,7 +186,7 @@ export default function Templates() {
       <div className={containerClass}>
         <WordsReveal text="Intip dulu contohnya." className={`${h2Class} mb-3.5`} />
         <Reveal as="p" delay={0.15} className="mb-7 max-w-[560px] text-lg text-ink">
-          Buatan kami sendiri, bukan karya klien. Ketuk kartu untuk melihat versi HP.
+          Buatan kami sendiri, bukan karya klien. Ketuk kartu untuk mencoba websitenya langsung.
         </Reveal>
 
         <div className="mb-5 flex flex-wrap gap-x-6 border-b border-[#D2BD8C]" role="group" aria-label="Filter contoh desain">
@@ -233,7 +238,7 @@ export default function Templates() {
                     index={i}
                     flipped={!!flipped[t.id]}
                     selected={selectedId === t.id}
-                    onFlip={() => flip(t.id)}
+                    onFlip={() => open(t)}
                   />
                 ))}
               </AnimatePresence>
@@ -258,16 +263,30 @@ export default function Templates() {
               >
                 <div className="mb-0.5 font-serif text-[22px] font-semibold">Contoh: {selected.name}</div>
                 <p className="text-base text-ink">{selected.text}</p>
+                {!selected.demo && <p className="mt-1 text-sm font-bold text-clay">Contoh lengkapnya menyusul. Ketuk kartu untuk melihat versi HP.</p>}
               </motion.div>
             </AnimatePresence>
           </div>
-          <motion.span whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} className="inline-flex">
-            <WaLink className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-orange px-[26px] font-bold text-navy hover:bg-[#ffa63d]">
-              Mau yang seperti ini?
-            </WaLink>
-          </motion.span>
+          <div className="flex flex-wrap gap-3">
+            {selected.demo && (
+              <motion.button
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setPreview(selected)}
+                className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-navy px-[26px] font-bold text-white"
+              >
+                Coba websitenya
+              </motion.button>
+            )}
+            <motion.span whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} className="inline-flex">
+              <WaLink className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-orange px-[26px] font-bold text-navy hover:bg-[#ffa63d]">
+                Mau yang seperti ini?
+              </WaLink>
+            </motion.span>
+          </div>
         </motion.div>
       </div>
+      <PreviewModal template={preview} onClose={() => setPreview(null)} />
     </section>
   )
 }
