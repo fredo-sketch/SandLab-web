@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/dm-sans";
+
+@theme {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+
+  --color-cream: #f8f1e3;
+  --color-paper: #fffdf8;
+  --color-sand: #f1e4c8;
+  --color-dune: #ebd29c;
+  --color-line: #dccba3;
+  --color-navy: #0f2d57;
+  --color-ink: #4b5b78;
+  --color-clay: #9a4a06;
+  --color-orange: #f7931e;
+  --color-gold: #f9c46b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+/* Kartu contoh desain: balik 3D */
+.flip-scene {
+  perspective: 900px;
+}
+.flip-inner {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.flip-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Kartu bergoyang pelan saat disentuh kursor */
+.sway {
+  transform-origin: 50% 0;
+}
+.sway:hover {
+  animation: sway 1.4s ease-in-out;
+}
+@keyframes sway {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(2.2deg); }
+  55% { transform: rotate(-1.6deg); }
+  80% { transform: rotate(0.6deg); }
+  100% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sway:hover { animation: none; }
+  .flip-inner { transition: none; }
+}
