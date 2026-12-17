@@ -36,43 +36,10 @@ body {
   outline-offset: 3px;
 }
 
-/* Kartu contoh desain: balik 3D */
-.flip-scene {
-  perspective: 900px;
-}
-.flip-inner {
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
-}
-.flip-inner[data-flipped="true"] {
-  transform: rotateY(180deg);
-}
-.flip-face {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.flip-back {
-  transform: rotateY(180deg);
-}
-
-/* Kartu bergoyang pelan saat disentuh kursor */
-.sway {
-  transform-origin: 50% 0;
-}
-.sway:hover {
-  animation: sway 1.4s ease-in-out;
-}
-@keyframes sway {
-  0% { transform: rotate(0); }
-  25% { transform: rotate(2.2deg); }
-  55% { transform: rotate(-1.6deg); }
-  80% { transform: rotate(0.6deg); }
-  100% { transform: rotate(0); }
+section[id] {
+  scroll-margin-top: 72px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sway:hover { animation: none; }
-  .flip-inner { transition: none; }
 }

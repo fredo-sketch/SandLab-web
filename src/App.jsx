@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import Philosophy from './components/Philosophy.jsx'
@@ -13,10 +14,8 @@ import FloatingWhatsApp from './components/FloatingWhatsApp.jsx'
 
 export default function App() {
   return (
-    <>
-      <div className="bg-cream">
-        <Navbar />
-      </div>
+    <MotionConfig reducedMotion="user">
+      <Navbar />
       <main>
         <Hero />
         <Philosophy />
@@ -30,6 +29,6 @@ export default function App() {
       </main>
       <Footer />
       <FloatingWhatsApp />
-    </>
+    </MotionConfig>
   )
 }
