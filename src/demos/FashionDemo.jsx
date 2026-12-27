@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/bodoni-moda/500-italic.css'
 import DemoShell, { useDemoToast } from './DemoShell.jsx'
-import { Garment } from './garments.jsx'
+import { Outfit, TryOn } from './TryOn.jsx'
 
 const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID')
 const display = { fontFamily: '"Bodoni Moda", Georgia, serif', fontWeight: 500 }
@@ -57,6 +57,9 @@ function Studio({ color, setColor, onAdd }) {
   const [outer, setOuter] = useState(false)
   const worn = [top, bottom, outer && 'outer'].filter(Boolean)
   const total = worn.reduce((s, id) => s + byId[id].price, 0)
+  // Urutan gambar: bawahan dulu, lalu atasan, outer paling luar.
+  const order = [bottom, top, outer && 'outer'].filter(Boolean)
+  const shade = Object.fromEntries(order.map((id) => [id, colors[color[id]]]))
   const choices = [['Atasan', 'atasan', top, setTop], ['Bawahan', 'bawahan', bottom, setBottom]]
 
   return (
@@ -67,13 +70,7 @@ function Studio({ color, setColor, onAdd }) {
           <p className="mt-1">Coba bentuk dan warnanya lewat sketsa sebelum beli.</p>
           <div className="mt-4 bg-[#FBF7EF] p-4">
             <svg viewBox="0 0 200 345" className="mx-auto block w-full max-w-[260px]" role="img" aria-label={`Susunan: ${worn.map((id) => byId[id].name).join(', ')}`}>
-              <AnimatePresence initial={false}>
-                {[bottom, top, outer && 'outer'].filter(Boolean).map((id) => (
-                  <motion.g key={id} initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                    <Garment type={id} color={colors[color[id]]} />
-                  </motion.g>
-                ))}
-              </AnimatePresence>
+              <Outfit worn={order} color={shade} />
             </svg>
           </div>
         </div>
@@ -98,6 +95,7 @@ function Studio({ color, setColor, onAdd }) {
           <button onClick={() => onAdd(worn)} className="mt-4 flex min-h-14 w-full items-center justify-between bg-[#7A2F35] px-5 font-bold text-white">
             <span>Ambil satu set</span><span>{rupiah(total)}</span>
           </button>
+          <TryOn worn={order} color={shade} />
         </div>
       </div>
     </section>
