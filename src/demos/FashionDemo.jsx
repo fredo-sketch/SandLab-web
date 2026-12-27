@@ -9,19 +9,26 @@ const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID')
 const display = { fontFamily: '"Bodoni Moda", Georgia, serif', fontWeight: 500 }
 
 const colors = {
-  Marun: '#7A2F35', Gading: '#EFE4CF', Zaitun: '#77794A', Nila: '#2F4368', Terakota: '#B9603D', Arang: '#3A3634',
+  Marun: '#7A2F35', Putih: '#F4F2EE', Abu: '#9A9A98', Hijau: '#3F6B4E', Hitam: '#1F1D1C', Gading: '#EFE4CF', Zaitun: '#77794A', Nila: '#2F4368', Terakota: '#B9603D', Arang: '#3A3634',
 }
 const products = [
   { id: 'kemeja', slot: 'atasan', name: 'Kemeja Larasati', note: 'Katun, potongan longgar', price: 189000, colors: ['Gading', 'Nila', 'Zaitun'] },
   { id: 'blus', slot: 'atasan', name: 'Blus Kenanga', note: 'Lengan balon, tali depan', price: 175000, colors: ['Terakota', 'Gading', 'Marun'] },
   { id: 'rok', slot: 'bawahan', name: 'Rok Plisket Ayu', note: 'Jatuh, pinggang karet', price: 165000, colors: ['Marun', 'Arang', 'Zaitun'] },
   { id: 'kulot', slot: 'bawahan', name: 'Kulot Pramesti', note: 'Linen, dua saku', price: 179000, colors: ['Arang', 'Gading', 'Nila'] },
-  { id: 'dress', slot: 'terusan', name: 'Gaun Sekar', note: 'Untuk kondangan sampai kerja', price: 329000, colors: ['Marun', 'Nila', 'Terakota'] },
   { id: 'outer', slot: 'outer', name: 'Outer Wulan', note: 'Panjang, tanpa kancing', price: 215000, colors: ['Zaitun', 'Arang', 'Gading'] },
 ]
-// Bingkai tiap sketsa di katalog supaya tidak menyisakan banyak ruang kosong.
-const crop = { kemeja: '0 0 200 200', blus: '0 3 200 200', rok: '0 140 200 200', kulot: '0 140 200 200', dress: '-60 12 320 320', outer: '-20 8 240 240' }
-const byId = Object.fromEntries(products.map((p) => [p.id, p]))
+// Foto contoh dari Unsplash. Di website asli diganti foto produk butik sendiri.
+const unsplash = (path) => `https://images.unsplash.com/${path}?fm=jpg&q=70&w=700&auto=format&fit=crop`
+const catalog = [
+  { id: 'f-putih', name: 'Kemeja Larasati', note: 'Putih, potongan santai', color: 'Putih', price: 189000, photo: unsplash('photo-1556630184-066f7ac4e15f'), by: 'Vanessa Rauer', page: 'https://unsplash.com/photos/hanging-white-shirt-WfEoXGtlQ6E' },
+  { id: 'f-abu', name: 'Kemeja Pramesti', note: 'Abu, gampang dipadukan', color: 'Abu', price: 179000, photo: unsplash('photo-1564584217132-2271feaeb3c5'), by: 'Cristofer Maximilian', page: 'https://unsplash.com/photos/hanged-grey-shirt-on-white-wall-AqLIkOzWDAk' },
+  { id: 'f-hijau', name: 'Gaun Sekar', note: 'Panjang, untuk kondangan', color: 'Hijau', price: 329000, photo: unsplash('flagged/photo-1585052201332-b8c0ce30972f'), by: 'MariaBeatrice Alonzi', page: 'https://unsplash.com/photos/green-sleeveless-dress-hanged-on-white-wall-VyI0GBHSsJ8' },
+  { id: 'f-linen', name: 'Gaun Linen Ayu', note: 'Adem untuk harian', color: 'Hitam', price: 249000, photo: unsplash('photo-1519645506310-4ea0d66491f3'), by: 'Annie Spratt', page: 'https://unsplash.com/photos/TMZHoaUprk8' },
+  { id: 'f-renda', name: 'Gaun Renda Kenanga', note: 'Renda halus, acara spesial', color: 'Putih', price: 459000, photo: unsplash('photo-1591221662157-6f62de5508eb'), by: 'Cate Bligh', page: 'https://unsplash.com/photos/white-floral-lace-sleeveless-dress-B_P6nONZk58' },
+  { id: 'f-hitam', name: 'Atasan Wulan', note: 'Tanpa lengan', color: 'Hitam', price: 145000, photo: unsplash('photo-1519554318711-aaf73ece6ff9'), by: 'H&CO', page: 'https://unsplash.com/photos/black-sleeveless-top-hanging-on-wardrobe-cp-VMJ-mdKs' },
+]
+const byId = Object.fromEntries([...products, ...catalog].map((p) => [p.id, p]))
 
 // Ukuran contoh, dalam cm (lingkar dada, lingkar pinggang).
 const sizes = [
@@ -57,7 +64,7 @@ function Studio({ color, setColor, onAdd }) {
       <div className="mx-auto grid max-w-[960px] gap-6 px-5 py-10 md:grid-cols-2">
         <div>
           <h2 className="text-4xl" style={display}>Padu padan</h2>
-          <p className="mt-1">Coba dulu di sini sebelum beli.</p>
+          <p className="mt-1">Coba bentuk dan warnanya lewat sketsa sebelum beli.</p>
           <div className="mt-4 bg-[#FBF7EF] p-4">
             <svg viewBox="0 0 200 345" className="mx-auto block w-full max-w-[260px]" role="img" aria-label={`Susunan: ${worn.map((id) => byId[id].name).join(', ')}`}>
               <AnimatePresence initial={false}>
@@ -178,7 +185,7 @@ function Page() {
   const [open, setOpen] = useState(false)
   const setColor = (id, c) => setColors((v) => ({ ...v, [id]: c }))
   const add = (ids) => {
-    setItems((list) => [...list, ...ids.map((id, n) => ({ id, color: color[id], key: `${Date.now()}-${n}` }))])
+    setItems((list) => [...list, ...ids.map((id, n) => ({ id, color: byId[id].color ?? color[id], key: `${Date.now()}-${n}` }))])
     toast(ids.length > 1 ? 'Satu set masuk tas.' : 'Masuk tas.')
   }
 
@@ -197,25 +204,20 @@ function Page() {
             <p className="mt-4 max-w-[320px]">Baju jahitan rapi untuk hari kerja dan hari kondangan.</p>
             <a href="#padu" className="mt-4 inline-flex min-h-12 items-center border border-[#2B1D1A] px-5 font-bold">Coba padu padan</a>
           </div>
-          <svg viewBox="10 0 180 345" className="w-full border-x border-t border-[#2B1D1A] bg-[#E9DFCF] p-2" aria-hidden="true">
-            <Garment type="dress" color={colors[color.dress]} />
-          </svg>
+          <img src={byId['f-hijau'].photo} alt="Gaun hijau digantung di dinding putih" className="aspect-[3/5] w-full border border-b-0 border-[#2B1D1A] bg-[#E9DFCF] object-cover" />
         </div>
       </header>
 
       <section id="koleksi" className="mx-auto max-w-[960px] scroll-mt-12 border-t border-[#2B1D1A] px-5 py-10">
         <h2 className="text-4xl" style={display}>Koleksi</h2>
         <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
-          {products.map((p) => (
-            <article key={p.id}>
-              <svg viewBox={crop[p.id]} className="aspect-square w-full bg-[#F0E8DA] p-3" role="img" aria-label={`Sketsa ${p.name} warna ${color[p.id]}`}>
-                <Garment type={p.id} color={colors[color[p.id]]} />
-              </svg>
+          {catalog.map((p) => (
+            <article key={p.id} className="flex flex-col">
+              <img src={p.photo} alt={p.name} loading="lazy" className="aspect-[3/4] w-full bg-[#E9DFCF] object-cover" />
               <h3 className="mt-2 text-lg leading-tight" style={display}>{p.name}</h3>
               <p className="text-xs">{p.note}</p>
               <div className="font-bold">{rupiah(p.price)}</div>
-              <Swatches product={p} value={color[p.id]} onChange={(c) => setColor(p.id, c)} />
-              <button onClick={() => add([p.id])} aria-label={`Masukkan ${p.name} ke tas`} className="mt-1 min-h-11 w-full border border-[#2B1D1A] text-sm font-bold">Masukkan tas</button>
+              <button onClick={() => add([p.id])} aria-label={`Masukkan ${p.name} ke tas`} className="mt-auto min-h-11 w-full border border-[#2B1D1A] text-sm font-bold">Masukkan tas</button>
             </article>
           ))}
         </div>
@@ -229,6 +231,10 @@ function Page() {
         <p className="mt-2">Jl. Contoh Raya No. 24, Semarang</p>
         <p>Senin sampai Sabtu, 09.00 - 19.00</p>
         <p className="mt-3 text-sm">Boleh coba dulu di kamar pas. Ukuran kurang pas bisa ditukar dalam 3 hari, asal label masih ada.</p>
+        <details className="mt-6 text-xs">
+          <summary className="min-h-11 cursor-pointer">Sumber foto (Unsplash)</summary>
+          <ul>{catalog.map((p) => <li key={p.id}><a href={p.page} target="_blank" rel="noreferrer" className="underline">{p.name}</a>: {p.by}</li>)}</ul>
+        </details>
       </section>
 
       <AnimatePresence>
