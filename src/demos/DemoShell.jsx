@@ -35,7 +35,7 @@ export default function DemoShell({ children }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-[420px] rounded-2xl bg-navy px-5 py-3.5 text-center text-sm text-white shadow-xl"
+              className="fixed inset-x-4 bottom-24 z-[70] mx-auto max-w-[420px] rounded-2xl bg-navy px-5 py-3.5 text-center text-sm text-white shadow-xl"
             >
               {msg}
             </motion.div>
