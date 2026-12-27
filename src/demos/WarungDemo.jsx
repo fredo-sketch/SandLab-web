@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import '@fontsource/alfa-slab-one'
 import DemoShell, { useDemoToast } from './DemoShell.jsx'
-import { categories, etalase, hours, menu, photos } from './warungData.js'
+import { categories, hours, menu as baseMenu, photos } from './warungData.js'
+import { NasiKotak, OwnerMode, RakitNasi } from './warungFitur.jsx'
 
 const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID')
 const sign = { fontFamily: '"Alfa Slab One", Georgia, serif' }
@@ -67,7 +68,7 @@ function Nota({ lines, total, onChange, onClose }) {
   const [where, setWhere] = useState('Bungkus')
   const [note, setNote] = useState('')
   const [preview, setPreview] = useState(false)
-  const needSambal = lines.some((l) => l.cat !== 'Minum')
+  const needSambal = lines.some((l) => l.cat !== 'Minum' && !l.custom)
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -82,7 +83,7 @@ function Nota({ lines, total, onChange, onClose }) {
 
   const message = [
     'Halo Bu Ratna, saya mau pesan:',
-    ...lines.map((l) => `• ${l.qty}x ${l.name} (${rupiah(l.qty * l.price)})`),
+    ...lines.map((l) => `• ${l.qty}x ${l.name}${l.custom ? `: ${l.desc}` : ''} (${rupiah(l.qty * l.price)})`),
     `Total: ${rupiah(total)}`,
     needSambal && `Sambal: ${sambal}`,
     `${where}.`,
@@ -118,6 +119,7 @@ function Nota({ lines, total, onChange, onClose }) {
                     transition={{ delay: i * 0.06 }} className="flex items-center justify-between gap-2 border-b border-dashed border-[#B9B09A] py-2">
                     <div>
                       <div className="font-bold">{l.name}</div>
+                      {l.custom && <div className="text-xs">{l.desc}</div>}
                       <div>{l.qty} × {rupiah(l.price)}</div>
                     </div>
                     <Stepper item={l} qty={l.qty} onChange={onChange} />
@@ -144,7 +146,9 @@ function Nota({ lines, total, onChange, onClose }) {
 }
 
 function Page() {
+  const [menu, setMenu] = useState(baseMenu)
   const [cart, setCart] = useState({})
+  const [custom, setCustom] = useState([])
   const [cat, setCat] = useState('Nasi')
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState(() => openStatus())
@@ -155,53 +159,50 @@ function Page() {
   }, [])
 
   const change = (id, d) => {
+    if (id.startsWith('rakit')) {
+      setCustom((list) => list.map((x) => (x.id === id ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0))
+      return
+    }
     const max = menu.find((m) => m.id === id).stock ?? 99
     setCart((c) => ({ ...c, [id]: Math.min(max, Math.max(0, (c[id] || 0) + d)) }))
   }
-  const lines = menu.filter((m) => cart[m.id]).map((m) => ({ ...m, qty: cart[m.id] }))
+  const addCustom = (plate) =>
+    setCustom((list) => [...list, { ...plate, id: `rakit-${Date.now()}`, name: 'Nasi rakitan', qty: 1, custom: true }])
+  // Perubahan dari mode pemilik juga merapikan keranjang.
+  const updateItem = (id, patch) => {
+    setMenu((list) => list.map((m) => (m.id === id ? { ...m, ...patch } : m)))
+    if (patch.stock === 0) setCart((c) => ({ ...c, [id]: 0 }))
+  }
+  const lines = [...menu.filter((m) => cart[m.id]).map((m) => ({ ...m, qty: cart[m.id] })), ...custom]
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const total = lines.reduce((s, l) => s + l.qty * l.price, 0)
   const closeNota = () => setOpen(false)
 
   return (
     <div className="min-h-screen bg-[#F7F3E6] pb-28 text-[#20301F]">
-      <header className="bg-[#1F4D2B] text-[#F7F3E6]">
-        <div className="mx-auto grid max-w-[960px] items-center gap-6 px-5 py-7 md:grid-cols-2 md:py-12">
-          <div>
-            <div className="text-sm font-bold tracking-wide text-[#F2C94C]">Masakan rumahan · Semarang</div>
-            <h1 className="mt-2 text-[clamp(2.8rem,13vw,4.5rem)] leading-[1.02]" style={sign}>Warung<br />Bu Ratna</h1>
-            <p className="mt-3 flex items-center gap-2 text-sm font-bold">
-              <span className={`size-2.5 rounded-full ${status.open ? 'bg-[#6EE787]' : 'bg-[#FF8A75]'}`} />
-              {status.text}
-            </p>
-            <a href="#menu" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-[#C9361F] px-7 font-bold text-white">Pesan sekarang</a>
-          </div>
-          <Photo id="rames" alt="Sepiring nasi rames dengan rendang" className="aspect-[4/3] w-full rounded-2xl border-4 border-[#F7F3E6]" />
+      <header className="mx-auto max-w-[960px] px-5 pt-5">
+        <div className="flex items-center justify-between gap-3 border-y-4 border-double border-[#1F4D2B] py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#1F4D2B]">
+          <span>Semarang</span>
+          <span className="flex items-center gap-2">
+            <span className={`size-2.5 rounded-full ${status.open ? 'bg-[#2E9E4F]' : 'bg-[#C9361F]'}`} />
+            {status.text}
+          </span>
         </div>
+        <h1 className="pt-6 text-center text-[clamp(3rem,15vw,6rem)] leading-[0.98] text-[#1F4D2B]" style={sign}>Warung<br className="sm:hidden" /> Bu Ratna</h1>
+        <p className="mt-3 text-center font-serif text-lg italic">Masak pagi, habis ya sudah.</p>
+        <div className="relative mt-5">
+          <Photo id="rames" alt="Sepiring nasi rames dengan rendang" className="aspect-[4/3] w-full md:aspect-[21/9]" />
+          <a href="#rakit" className="absolute -bottom-5 right-3 -rotate-3 bg-[#C9361F] px-6 py-3.5 font-bold text-white shadow-lg">Rakit nasimu</a>
+        </div>
+        <nav aria-label="Bagian halaman" className="mt-10 flex justify-between border-b border-[#1F4D2B] pb-2 text-sm font-bold">
+          <a href="#rakit" className="py-2">Rakit nasi</a>
+          <a href="#menu" className="py-2">Menu</a>
+          <a href="#kotak" className="py-2">Nasi kotak</a>
+          <a href="#cerita" className="py-2">Cerita</a>
+        </nav>
       </header>
 
-      <section className="mx-auto max-w-[960px] px-5 pt-9">
-        <h2 className="text-2xl text-[#1F4D2B]" style={sign}>Lauk hari ini</h2>
-        <div className="-mx-5 mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-3">
-          {etalase.map((id) => {
-            const m = menu.find((x) => x.id === id)
-            return (
-              <article key={id} className="w-[180px] shrink-0 snap-start">
-                <div className="relative">
-                  <Photo id={id} alt={m.name} className={`aspect-square w-full rounded-xl ${m.stock === 0 ? 'grayscale' : ''}`} />
-                  {m.stock != null && (
-                    <span className="absolute left-2 top-2 -rotate-6 rounded bg-[#F2C94C] px-2 py-1 text-xs font-bold">
-                      {m.stock === 0 ? 'Habis' : `Tinggal ${m.stock}`}
-                    </span>
-                  )}
-                </div>
-                <h3 className="mt-2 text-sm font-bold leading-snug">{m.name}</h3>
-                <div className="text-sm text-[#C9361F]">{rupiah(m.price)}</div>
-              </article>
-            )
-          })}
-        </div>
-      </section>
+      <RakitNasi menu={menu} onAdd={addCustom} />
 
       <section id="menu" className="mx-auto max-w-[640px] scroll-mt-10 px-5 pt-8">
         <h2 className="text-3xl text-[#1F4D2B]" style={sign}>Papan menu</h2>
@@ -233,6 +234,22 @@ function Page() {
         </ul>
       </section>
 
+      <NasiKotak />
+
+      <section id="cerita" className="mx-auto mt-14 max-w-[640px] scroll-mt-12 px-5">
+        <h2 className="text-3xl text-[#1F4D2B]" style={sign}>Dari dapur kami</h2>
+        <p className="mt-3 font-serif text-lg leading-relaxed">
+          Awalnya cuma masak buat tetangga kos. Sekarang tiap pagi Bu Ratna belanja sendiri ke pasar, jam tujuh warung sudah buka. Sambalnya diulek, bukan diblender. Kalau lauk favoritmu habis, berarti kamu kesiangan.
+        </p>
+        <ol className="mt-5 border-l-4 border-[#F2C94C] pl-4 text-sm">
+          <li className="mb-3"><b className="block">05.00</b>Belanja di pasar</li>
+          <li className="mb-3"><b className="block">06.00</b>Ulek bumbu dan masak sayur</li>
+          <li><b className="block">07.00</b>Warung buka, lauk masih lengkap</li>
+        </ol>
+      </section>
+
+      <OwnerMode menu={menu} onUpdate={updateItem} />
+
       <section className="mx-auto mt-10 max-w-[640px] px-5">
         <div className="rounded-2xl bg-[#1F4D2B] p-6 text-[#F7F3E6]">
           <h2 className="text-2xl" style={sign}>Mampir, ya</h2>
@@ -248,7 +265,7 @@ function Page() {
           <ul className="space-y-1">
             {Object.entries(photos).map(([id, p]) => (
               <li key={id}>
-                <a href={p.page} target="_blank" rel="noreferrer" className="underline">{menu.find((m) => m.id === id).name}</a>: {p.by}
+                <a href={p.page} target="_blank" rel="noreferrer" className="underline">{baseMenu.find((m) => m.id === id).name}</a>: {p.by}
               </li>
             ))}
           </ul>

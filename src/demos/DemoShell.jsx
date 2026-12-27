@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { WaLink, btnAccent } from '../components/ui.jsx'
 
 const ToastCtx = createContext(() => {})
 export const useDemoToast = () => useContext(ToastCtx)
@@ -20,7 +21,7 @@ export default function DemoShell({ children }) {
     <MotionConfig reducedMotion="user">
       <ToastCtx.Provider value={toast}>
         <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-navy px-4 py-2 text-[13px] text-white">
-          <span>Contoh desain SandLab. Nama, harga, dan isi hanya contoh.</span>
+          <span>Ini contoh desain SandLab. Bisa dibuat sesuai usahamu.</span>
           {!inFrame && (
             <a href="/#contoh" className="shrink-0 font-bold underline underline-offset-2">
               Kembali ke SandLab
@@ -28,6 +29,13 @@ export default function DemoShell({ children }) {
           )}
         </div>
         {children}
+        <aside className="bg-sand px-5 pb-28 pt-10 text-center text-navy">
+          <h2 className="font-serif text-3xl font-semibold">Suka yang seperti ini?</h2>
+          <p className="mx-auto mt-2 max-w-[440px] text-ink">
+            Ini cuma website contoh. Nama, isi, harga, warna, dan fiturnya bisa disesuaikan dengan usahamu.
+          </p>
+          <WaLink className={`${btnAccent} mt-5`}>Ngobrol sama SandLab</WaLink>
+        </aside>
         <AnimatePresence>
           {msg && (
             <motion.div
