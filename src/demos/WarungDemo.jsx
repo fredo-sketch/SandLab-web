@@ -184,8 +184,10 @@ function Page() {
         <div className="flex items-center justify-between gap-3 border-y-4 border-double border-[#1F4D2B] py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#1F4D2B]">
           <span>Semarang</span>
           <span className="flex items-center gap-2">
-            <span className={`size-2.5 rounded-full ${status.open ? 'bg-[#2E9E4F]' : 'bg-[#C9361F]'}`} />
-            {status.text}
+            <span className={`-rotate-2 border-2 px-2 py-0.5 ${status.open ? 'border-[#1F4D2B]' : 'border-[#C9361F] text-[#C9361F]'}`}>
+              {status.open ? 'Buka' : 'Tutup'}
+            </span>
+            <span>{status.text.replace(/^(Buka|Tutup), /, '')}</span>
           </span>
         </div>
         <h1 className="pt-6 text-center text-[clamp(3rem,15vw,6rem)] leading-[0.98] text-[#1F4D2B]" style={sign}>Warung<br className="sm:hidden" /> Bu Ratna</h1>
