@@ -28,7 +28,6 @@ export const menu = [
   { id: 'jeruk', cat: 'Minum', name: 'Es Jeruk Peras', desc: 'Jeruk asli diperas', price: 7000 },
 ]
 
-export const etalase = ['ayam', 'mendoan', 'rames', 'asem']
 export const categories = ['Nasi', 'Lauk', 'Minum']
 
 // Jam dalam menit, indeks 0 = Minggu.
