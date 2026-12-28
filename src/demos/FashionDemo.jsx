@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/bodoni-moda/500-italic.css'
 import DemoShell, { useDemoToast } from './DemoShell.jsx'
-import { Outfit, TryOn } from './TryOn.jsx'
+import Studio from './Studio.jsx'
 
 const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID')
 const display = { fontFamily: '"Bodoni Moda", Georgia, serif', fontWeight: 500 }
@@ -48,57 +48,6 @@ function Swatches({ product, value, onChange }) {
         </button>
       ))}
     </div>
-  )
-}
-
-function Studio({ color, setColor, onAdd }) {
-  const [top, setTop] = useState('blus')
-  const [bottom, setBottom] = useState('rok')
-  const [outer, setOuter] = useState(false)
-  const worn = [top, bottom, outer && 'outer'].filter(Boolean)
-  const total = worn.reduce((s, id) => s + byId[id].price, 0)
-  // Urutan gambar: bawahan dulu, lalu atasan, outer paling luar.
-  const order = [bottom, top, outer && 'outer'].filter(Boolean)
-  const shade = Object.fromEntries(order.map((id) => [id, colors[color[id]]]))
-  const choices = [['Atasan', 'atasan', top, setTop], ['Bawahan', 'bawahan', bottom, setBottom]]
-
-  return (
-    <section id="padu" className="scroll-mt-12 border-y border-[#2B1D1A] bg-[#E9DFCF]">
-      <div className="mx-auto grid max-w-[960px] gap-6 px-5 py-10 md:grid-cols-2">
-        <div>
-          <h2 className="text-4xl" style={display}>Padu padan</h2>
-          <p className="mt-1">Coba bentuk dan warnanya lewat sketsa sebelum beli.</p>
-          <div className="mt-4 bg-[#FBF7EF] p-4">
-            <svg viewBox="0 0 200 345" className="mx-auto block w-full max-w-[260px]" role="img" aria-label={`Susunan: ${worn.map((id) => byId[id].name).join(', ')}`}>
-              <Outfit worn={order} color={shade} />
-            </svg>
-          </div>
-        </div>
-        <div className="self-center">
-          {choices.map(([label, slot, value, set]) => (
-            <div key={slot} className="mb-4 border-b border-[#2B1D1A]/25 pb-4">
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.18em]">{label}</h3>
-              <div className="grid grid-cols-2 gap-2">
-                {products.filter((p) => p.slot === slot).map((p) => (
-                  <button key={p.id} aria-pressed={value === p.id} onClick={() => set(p.id)}
-                    className={`min-h-12 border border-[#2B1D1A] px-2 text-sm ${value === p.id ? 'bg-[#2B1D1A] text-white' : ''}`}>{p.name}</button>
-                ))}
-              </div>
-              <div className="mt-2"><Swatches product={byId[value]} value={color[value]} onChange={(c) => setColor(value, c)} /></div>
-            </div>
-          ))}
-          <label className="flex min-h-11 items-center gap-3 font-bold">
-            <input type="checkbox" checked={outer} onChange={(e) => setOuter(e.target.checked)} className="size-5 accent-[#7A2F35]" />
-            Tambah {byId.outer.name}
-          </label>
-          {outer && <Swatches product={byId.outer} value={color.outer} onChange={(c) => setColor('outer', c)} />}
-          <button onClick={() => onAdd(worn)} className="mt-4 flex min-h-14 w-full items-center justify-between bg-[#7A2F35] px-5 font-bold text-white">
-            <span>Ambil satu set</span><span>{rupiah(total)}</span>
-          </button>
-          <TryOn worn={order} color={shade} />
-        </div>
-      </div>
-    </section>
   )
 }
 
@@ -221,7 +170,7 @@ function Page() {
         </div>
       </section>
 
-      <Studio color={color} setColor={setColor} onAdd={add} />
+      <Studio products={products} colors={colors} color={color} setColor={setColor} onAdd={add} Swatches={Swatches} />
       <SizeFinder size={size} onPick={setSize} />
 
       <section id="toko" className="mx-auto max-w-[640px] scroll-mt-12 border-t border-[#2B1D1A] px-5 py-10">
